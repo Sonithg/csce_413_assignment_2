@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Starter template for the port knocking client."""
+"""Port knocking client that sends the required sequence before checking the protected service."""
 
 import argparse
 import socket
@@ -11,26 +11,25 @@ DEFAULT_DELAY = 0.3
 
 
 def send_knock(target, port, delay):
-    """Send a single knock to the target port."""
-    # TODO: Choose UDP or TCP knocks based on your design.
-    # Example TCP knock stub:
+    """Send a single knock to one port in the sequence."""
     try:
+        # A connection attempt is enough for the server to detect the knock.
         with socket.create_connection((target, port), timeout=1.0):
             pass
     except OSError:
+        # Knock ports may refuse connections, but the attempt still acts as the knock.
         pass
     time.sleep(delay)
 
 
 def perform_knock_sequence(target, sequence, delay):
-    """Send the full knock sequence."""
+    """Send the full knock sequence in order."""
     for port in sequence:
         send_knock(target, port, delay)
 
 
 def check_protected_port(target, protected_port):
-    """Try connecting to the protected port after knocking."""
-    # TODO: Replace with real service connection if needed.
+    """Check whether the protected port is reachable after knocking."""
     try:
         with socket.create_connection((target, protected_port), timeout=2.0):
             print(f"[+] Connected to protected port {protected_port}")
@@ -39,6 +38,7 @@ def check_protected_port(target, protected_port):
 
 
 def parse_args():
+    # Allows the target, knock sequence, delay, and protected port check to be configured.
     parser = argparse.ArgumentParser(description="Port knocking client starter")
     parser.add_argument("--target", required=True, help="Target host or IP")
     parser.add_argument(

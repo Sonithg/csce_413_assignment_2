@@ -83,7 +83,6 @@ services:
       vulnerable_network:
         ipv4_address: 172.20.0.22
 
-  # TODO: Feel free to update honeypot if needed
   honeypot:
     container_name: 2_network_honeypot
     build:
@@ -100,20 +99,17 @@ services:
     volumes:
       - ./honeypot/logs:/app/logs
 
-  # TODO: Feel free to update port_knocking if needed
   port_knocking:
     container_name: 2_network_port_knocking
     build:
       context: ./port_knocking
       network: host
-    dns:
-      - 8.8.8.8
-      - 1.1.1.1
+    network_mode: "service:secret_ssh"
     cap_add:
       - NET_ADMIN
-    networks:
-      vulnerable_network:
-        ipv4_address: 172.20.0.40
+    depends_on:
+      - secret_ssh
+    restart: unless-stopped
 
 networks:
   vulnerable_network:
